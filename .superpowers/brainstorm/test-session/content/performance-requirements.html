@@ -1,0 +1,44 @@
+<h2>性能和文件规模要求</h2>
+<p class="subtitle">影响算法选择和架构设计</p>
+
+<div class="options">
+  <div class="option" data-choice="small-medium" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>小到中等文件</h3>
+      <p>日常开发使用场景</p>
+      <ul>
+        <li>推荐：< 10MB 的文本文件</li>
+        <li>代码文件、配置文件等</li>
+        <li>启动时间 < 1秒</li>
+        <li>比较响应 < 500ms</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="large-files" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>大文件支持</h3>
+      <p>处理日志、数据导出等大文件</p>
+      <ul>
+        <li>支持：100MB+ 的文本文件</li>
+        <li>需要分块加载和虚拟滚动</li>
+        <li>内存优化很重要</li>
+        <li>启动时间 < 2秒可接受</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="extreme" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>极致性能</h3>
+      <p>专业用户，超大文件</p>
+      <ul>
+        <li>支持：GB级文件处理</li>
+        <li>流式处理，低内存占用</li>
+        <li>启动速度 < 500ms</li>
+        <li>复杂的性能优化</li>
+                    </ul>
+    </div>
+  </div>
+</div>

@@ -194,8 +194,3 @@ void DiffEngine::convertLCSToChanges(const QList<QPair<int, int>>& lcs,
     
     result.unchangedCount = lcs.size();
 }
-
-QList<DiffEngine::Change> DiffEngine::myersDiff(const QStringList& oldLines, const QStringList& newLines) {
-    QList<Change> changes;
-    return changes;
-}

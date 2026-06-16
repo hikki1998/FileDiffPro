@@ -42,8 +42,6 @@ public:
     QList<Change> computeCharLevelDiff(const QString& oldLine, const QString& newLine);
 
 private:
-    QList<Change> myersDiff(const QStringList& oldLines, const QStringList& newLines);
-    
     QList<QPair<int, int>> computeLCS(const QStringList& oldLines, const QStringList& newLines);
     
     void convertLCSToChanges(const QList<QPair<int, int>>& lcs,

@@ -1,0 +1,70 @@
+<h2>核心功能优先级</h2>
+<p class="subtitle">我们要优先实现哪些功能？</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="text-diff" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>文本文件差异比较</h3>
+      <p>核心功能，必须高质量实现</p>
+      <ul>
+        <li>逐行比较+字符级差异高亮</li>
+        <li>支持语法高亮</li>
+        <li>行号同步滚动</li>
+        <li>差异导航和统计</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="encoding" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>多编码支持</h3>
+      <p>你提到的关键需求</p>
+      <ul>
+        <li>UTF-8/UTF-16/GBK/GB2312等</li>
+        <li>自动检测编码</li>
+        <li>编码转换显示</li>
+        <li>编码错误处理</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="drag-drop" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>拖拽支持</h3>
+      <p>你提到的关键需求</p>
+      <ul>
+        <li>拖拽文件到窗口</li>
+        <li>拖拽到左右面板</li>
+        <li>支持文件夹拖拽</li>
+        <li>Shell集成（右键菜单）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="folder-diff" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>文件夹比较</h3>
+      <p>高级功能，价值很高</p>
+      <ul>
+        <li>树形结构展示</li>
+        <li>文件过滤和搜索</li>
+        <li>批量操作</li>
+        <li>文件夹同步</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="merge" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>三方合并</h3>
+      <p>开发者核心需求</p>
+      <ul>
+        <li>3窗口显示（基线+两个版本）</li>
+        <li>冲突解决</li>
+        <li>版本控制集成</li>
+        <li>合并结果编辑</li>
+      </ul>
+    </div>
+  </div>
+</div>

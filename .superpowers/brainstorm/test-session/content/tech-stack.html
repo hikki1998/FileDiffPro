@@ -1,0 +1,44 @@
+<h2>Windows开发技术栈选择</h2>
+<p class="subtitle">基于性能和开发效率的权衡</p>
+
+<div class="options">
+  <div class="option" data-choice="qt-cpp" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Qt C++ (推荐)</h3>
+      <p>跨平台基础，性能优秀，生态成熟</p>
+      <ul>
+        <li>启动速度极快，内存占用低</li>
+        <li>丰富的UI组件和文本处理库</li>
+        <li>未来可扩展到Mac/Linux</li>
+        <li>成熟的diff算法库可用</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="wpf" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>WPF (C#)</h3>
+      <p>.NET生态，开发效率高，现代UI</p>
+      <ul>
+        <li>XAML声明式UI，开发快速</li>
+        <li>丰富的.NET库生态</li>
+        <li>启动速度中等，内存占用较高</li>
+        <li>优秀的文本编辑控件</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="win32" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Win32 API (C++)</h3>
+      <p>完全原生，极致性能，但开发复杂</p>
+      <ul>
+        <li>最快的启动速度和最低内存</li>
+        <li>完全控制，无依赖</li>
+        <li>开发周期长，UI开发困难</li>
+        <li>需要自己实现很多基础组件</li>
+      </ul>
+    </div>
+  </div>
+</div>

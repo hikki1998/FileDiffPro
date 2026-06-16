@@ -48,3 +48,7 @@ add_test(NAME TestTextDocument COMMAND TestTextDocument)
 add_executable(TestCodecManager tests/test_codecmanager.cpp)
 target_link_libraries(TestCodecManager PRIVATE Qt5::Test FileDiffProCore)
 add_test(NAME TestCodecManager COMMAND TestCodecManager)
+
+add_executable(TestDiffEngine tests/test_diffengine.cpp)
+target_link_libraries(TestDiffEngine PRIVATE Qt5::Test FileDiffProCore)
+add_test(NAME TestDiffEngine COMMAND TestDiffEngine)

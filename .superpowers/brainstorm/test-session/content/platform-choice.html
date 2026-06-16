@@ -1,0 +1,41 @@
+<h2>选择目标平台</h2>
+<p class="subtitle">这会影响技术栈选择和开发复杂度</p>
+
+<div class="options">
+  <div class="option" data-choice="windows" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>仅Windows</h3>
+      <p>使用原生技术，性能最佳，开发速度最快</p>
+      <ul>
+        <li>Qt C++ 或 WinForms/WPF</li>
+        <li>启动速度快，内存占用低</li>
+        <li>Windows原生体验</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="cross-platform" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>跨平台</h3>
+      <p>一套代码多平台运行，用户群更广</p>
+      <ul>
+        <li>Electron (Web技术) 或 Qt</li>
+        <li>覆盖Windows/Mac/Linux</li>
+        <li>开发周期较长，性能相对较低</li>
+      </ul>
+    </div>
+  </div>
+  <div class="option" data-choice="web" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>纯Web应用</h3>
+      <p>无需安装，浏览器内运行，便于分享</p>
+      <ul>
+        <li>现代Web技术 (React/Vue)</li>
+        <li>零安装，自动更新</li>
+        <li>大文件处理性能受限</li>
+      </ul>
+    </div>
+  </div>
+</div>

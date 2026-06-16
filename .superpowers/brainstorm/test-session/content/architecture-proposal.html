@@ -1,0 +1,93 @@
+<h2>技术架构方案</h2>
+<p class="subtitle">基于Qt C++的系统设计</p>
+
+<div class="mockup">
+  <div class="mockup-header">系统架构概览</div>
+  <div class="mockup-body">
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px;">
+      
+      <!-- UI Layer -->
+      <div style="background: #e3f2fd; border-radius: 8px; padding: 12px; border: 2px solid #2196f3;">
+        <h4 style="margin: 0 0 8px 0; color: #1976d2;">📱 UI层 (Qt Widgets)</h4>
+        <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+          <li>MainWindow - 主窗口框架</li>
+          <li>DiffView - 双栏差异显示</li>
+          <li>MergeView - 三方合并界面</li>
+          <li>FolderTree - 文件夹树形结构</li>
+          <li>PreferenceDialog - 设置对话框</li>
+        </ul>
+      </div>
+
+      <!-- Core Logic -->
+      <div style="background: #f3e5f5; border-radius: 8px; padding: 12px; border: 2px solid #9c27b0;">
+        <h4 style="margin: 0 0 8px 0; color: #7b1fa2;">⚙️ 核心逻辑层</h4>
+        <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+          <li>DiffEngine - 差异算法引擎</li>
+          <li>CodecManager - 编码管理器</li>
+          <li>FileComparator - 文件比较器</li>
+          <li>FolderComparator - 文件夹比较器</li>
+          <li>MergeResolver - 合并冲突解决</li>
+        </ul>
+      </div>
+
+      <!-- Data Layer -->
+      <div style="background: #e8f5e9; border-radius: 8px; padding: 12px; border: 2px solid #4caf50;">
+        <h4 style="margin: 0 0 8px 0; color: #388e3c;">🗄️ 数据层</h4>
+        <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+          <li>FileLoader - 文件加载器</li>
+          <li>TextDocument - 文本文档模型</li>
+          <li>DiffResult - 差异结果模型</li>
+          <li>Settings - 配置管理</li>
+          <li>RecentFiles - 最近文件列表</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Key Technologies -->
+    <div style="margin-top: 16px; padding: 12px; background: #fff3e0; border-radius: 8px; border: 2px solid #ff9800;">
+      <h4 style="margin: 0 0 8px 0; color: #f57c00;">🔧 关键技术选型</h4>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 13px;">
+        <div><strong>Diff算法:</strong> Myers算法 + patience diff</div>
+        <div><strong>编码处理:</strong> QTextCodec + ICU库</div>
+        <div><strong>语法高亮:</strong> QSyntaxHighlighter</div>
+        <div><strong>UI框架:</strong> Qt Widgets + QSS样式</div>
+        <div><strong>构建系统:</strong> CMake</div>
+        <div><strong>包管理:</strong> vcpkg/Conan</div>
+      </div>
+    </div>
+
+    <!-- Performance -->
+    <div style="margin-top: 12px; padding: 12px; background: #fce4ec; border-radius: 8px; border: 2px solid #e91e63;">
+      <h4 style="margin: 0 0 8px 0; color: #c2185b;">⚡ 性能优化策略</h4>
+      <ul style="margin: 0; padding-left: 16px; font-size: 13px;">
+        <li>延迟加载 - 大文件分块读取</li>
+        <li>增量计算 - 只计算可见区域的差异</li>
+        <li>缓存机制 - 缓存编码检测结果和差异计算结果</li>
+        <li>异步操作 - 文件加载和差异计算在后台线程</li>
+        <li>启动优化 - 延迟加载非核心模块</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="pros-cons" style="margin-top: 16px;">
+  <div class="pros">
+    <h4>✅ 优势</h4>
+    <ul>
+      <li>Qt生态成熟，组件丰富</li>
+      <li>C++性能优秀，满足快速启动要求</li>
+      <li>跨平台基础，未来可扩展</li>
+      <li>良好的文本处理和编码支持</li>
+      <li>现代化UI易于实现（QSS + Fluent Design）</li>
+    </ul>
+  </div>
+  <div class="cons">
+    <h4>⚠️ 挑战</h4>
+    <ul>
+      <li>C++开发相对复杂</li>
+      <li>需要处理内存管理细节</li>
+      <li>Qt学习曲线有一定陡度</li>
+      <li>三方合并逻辑较复杂</li>
+    </ul>
+  </div>
+</div>
