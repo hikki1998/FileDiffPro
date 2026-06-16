@@ -2,7 +2,7 @@
 #define DIFFSCROLLBAR_H
 
 #include <QScrollBar>
-#include "core/DiffEngine.h"
+#include "../core/DiffEngine.h"
 
 class DiffScrollBar : public QScrollBar {
     Q_OBJECT
