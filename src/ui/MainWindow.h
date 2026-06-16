@@ -9,6 +9,7 @@
 
 class DiffTextEdit;
 class DiffScrollBar;
+class EncodingComboBox;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -23,6 +24,8 @@ private slots:
     void onNextDiff();
     void onComparisonFinished(const FileComparator::ComparisonResult& result);
     void onEncodingChanged(const QString& encoding);
+    void onLeftEncodingChanged(const QString& encoding);
+    void onRightEncodingChanged(const QString& encoding);
 
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
@@ -44,6 +47,8 @@ private:
     DiffTextEdit* m_leftEdit;
     DiffTextEdit* m_rightEdit;
     DiffScrollBar* m_diffScrollBar;
+    EncodingComboBox* m_leftEncodingCombo;
+    EncodingComboBox* m_rightEncodingCombo;
     
     QLabel* m_statusLabel;
     QPushButton* m_prevButton;

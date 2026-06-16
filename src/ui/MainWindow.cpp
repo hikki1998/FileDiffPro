@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "DiffTextEdit.h"
 #include "DiffScrollBar.h"
+#include "EncodingComboBox.h"
 #include <QMenuBar>
 #include <QToolBar>
 #include <QStatusBar>
@@ -12,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QShortcut>
 #include <QTextCursor>
+#include <QFile>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -19,6 +21,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_leftEdit(nullptr)
     , m_rightEdit(nullptr)
     , m_diffScrollBar(nullptr)
+    , m_leftEncodingCombo(nullptr)
+    , m_rightEncodingCombo(nullptr)
     , m_statusLabel(nullptr)
     , m_prevButton(nullptr)
     , m_nextButton(nullptr)
@@ -42,33 +46,42 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::setupUI() {
-    // Create central widget
     QWidget* centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
     
-    // Create main layout
     QVBoxLayout* mainLayout = new QVBoxLayout(centralWidget);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
     
-    // Create splitter for panes
+    QWidget* encodingBar = new QWidget(this);
+    QHBoxLayout* encodingLayout = new QHBoxLayout(encodingBar);
+    encodingLayout->setContentsMargins(8, 4, 8, 4);
+    
+    QLabel* leftLabel = new QLabel("Left Encoding:", this);
+    m_leftEncodingCombo = new EncodingComboBox(this);
+    
+    QLabel* rightLabel = new QLabel("Right Encoding:", this);
+    m_rightEncodingCombo = new EncodingComboBox(this);
+    
+    encodingLayout->addWidget(leftLabel);
+    encodingLayout->addWidget(m_leftEncodingCombo);
+    encodingLayout->addStretch();
+    encodingLayout->addWidget(rightLabel);
+    encodingLayout->addWidget(m_rightEncodingCombo);
+    
     m_splitter = new QSplitter(Qt::Horizontal, this);
     m_splitter->setHandleWidth(1);
     
-    // Create text edits
     m_leftEdit = new DiffTextEdit(this);
     m_rightEdit = new DiffTextEdit(this);
     
     m_splitter->addWidget(m_leftEdit);
     m_splitter->addWidget(m_rightEdit);
     
-    // Set equal initial sizes
     m_splitter->setSizes({600, 600});
     
-    // Create diff scroll bar
     m_diffScrollBar = new DiffScrollBar(Qt::Vertical, this);
     
-    // Create bottom control bar
     QWidget* controlBar = new QWidget(this);
     QHBoxLayout* controlLayout = new QHBoxLayout(controlBar);
     controlLayout->setContentsMargins(8, 4, 8, 4);
@@ -80,13 +93,13 @@ void MainWindow::setupUI() {
     controlLayout->addWidget(m_nextButton);
     controlLayout->addStretch();
     
-    // Assemble main layout
     QHBoxLayout* contentLayout = new QHBoxLayout();
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(0);
     contentLayout->addWidget(m_splitter);
     contentLayout->addWidget(m_diffScrollBar);
     
+    mainLayout->addWidget(encodingBar);
     mainLayout->addLayout(contentLayout);
     mainLayout->addWidget(controlBar);
 }
@@ -144,6 +157,11 @@ void MainWindow::connectSignals() {
             this, &MainWindow::onEncodingChanged);
     connect(m_rightEdit, &DiffTextEdit::encodingChanged,
             this, &MainWindow::onEncodingChanged);
+    
+    connect(m_leftEncodingCombo, &EncodingComboBox::encodingChanged,
+            this, &MainWindow::onLeftEncodingChanged);
+    connect(m_rightEncodingCombo, &EncodingComboBox::encodingChanged,
+            this, &MainWindow::onRightEncodingChanged);
     
     QShortcut* prevShortcut = new QShortcut(QKeySequence("Ctrl+P"), this);
     connect(prevShortcut, &QShortcut::activated, this, &MainWindow::onPreviousDiff);
@@ -235,7 +253,70 @@ void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& re
 
 void MainWindow::onEncodingChanged(const QString& encoding) {
     Q_UNUSED(encoding);
-    // Handle encoding change - reload files with new encoding
+}
+
+void MainWindow::onLeftEncodingChanged(const QString& encoding) {
+    if (m_currentResult.leftDocument.fileName().isEmpty()) {
+        return;
+    }
+    
+    TextDocument newDoc;
+    QString filePath = m_currentResult.leftDocument.filePath();
+    
+    if (encoding != "Auto-Detect") {
+        QFile file(filePath);
+        if (file.open(QIODevice::ReadOnly)) {
+            QByteArray data = file.readAll();
+            CodecManager* codecManager = CodecManager::instance();
+            QString text = codecManager->decode(data, encoding);
+            newDoc.loadFromText(text, encoding);
+            newDoc.m_filePath = filePath;
+            file.close();
+        }
+    } else {
+        newDoc.loadFromFile(filePath);
+    }
+    
+    if (newDoc.isValid()) {
+        m_currentResult.leftDocument = newDoc;
+        m_leftEdit->setDocument(newDoc);
+        
+        m_comparator->compareTextsAsync(m_currentResult.leftDocument.content(),
+                                       m_currentResult.rightDocument.content(),
+                                       m_currentResult.rightDocument.encoding());
+    }
+}
+
+void MainWindow::onRightEncodingChanged(const QString& encoding) {
+    if (m_currentResult.rightDocument.fileName().isEmpty()) {
+        return;
+    }
+    
+    TextDocument newDoc;
+    QString filePath = m_currentResult.rightDocument.filePath();
+    
+    if (encoding != "Auto-Detect") {
+        QFile file(filePath);
+        if (file.open(QIODevice::ReadOnly)) {
+            QByteArray data = file.readAll();
+            CodecManager* codecManager = CodecManager::instance();
+            QString text = codecManager->decode(data, encoding);
+            newDoc.loadFromText(text, encoding);
+            newDoc.m_filePath = filePath;
+            file.close();
+        }
+    } else {
+        newDoc.loadFromFile(filePath);
+    }
+    
+    if (newDoc.isValid()) {
+        m_currentResult.rightDocument = newDoc;
+        m_rightEdit->setDocument(newDoc);
+        
+        m_comparator->compareTextsAsync(m_currentResult.leftDocument.content(),
+                                       m_currentResult.rightDocument.content(),
+                                       m_currentResult.rightDocument.encoding());
+    }
 }
 
 void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
