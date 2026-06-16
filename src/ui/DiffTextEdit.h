@@ -2,8 +2,8 @@
 #define DIFFTEXTEDIT_H
 
 #include <QPlainTextEdit>
-#include "core/TextDocument.h"
-#include "core/DiffEngine.h"
+#include "../core/TextDocument.h"
+#include "../core/DiffEngine.h"
 
 class DiffTextEdit : public QPlainTextEdit {
     Q_OBJECT
