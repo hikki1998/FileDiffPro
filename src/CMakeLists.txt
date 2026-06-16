@@ -44,3 +44,7 @@ find_package(Qt5 COMPONENTS Test REQUIRED)
 add_executable(TestTextDocument tests/test_textdocument.cpp)
 target_link_libraries(TestTextDocument PRIVATE Qt5::Test FileDiffProCore)
 add_test(NAME TestTextDocument COMMAND TestTextDocument)
+
+add_executable(TestCodecManager tests/test_codecmanager.cpp)
+target_link_libraries(TestCodecManager PRIVATE Qt5::Test FileDiffProCore)
+add_test(NAME TestCodecManager COMMAND TestCodecManager)

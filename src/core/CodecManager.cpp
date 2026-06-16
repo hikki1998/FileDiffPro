@@ -24,9 +24,6 @@ CodecManager::CodecManager() {
                         << "System";
 }
 
-CodecManager::~CodecManager() {
-}
-
 CodecManager::EncodingDetectionResult CodecManager::detectEncoding(const QByteArray& data) {
     EncodingDetectionResult result;
     
@@ -62,6 +59,7 @@ CodecManager::EncodingDetectionResult CodecManager::detectEncoding(const QByteAr
     
     result.encoding = "System";
     result.confidence = 0.5;
+    result.error = "Unable to detect specific encoding, falling back to system default";
     return result;
 }
 
@@ -99,7 +97,6 @@ bool CodecManager::isValidEncoding(const QString& encoding) const {
 }
 
 bool CodecManager::isLikelyUTF8(const QByteArray& data) const {
-    int i = 0;
     int nBytes = 0;
     
     for (uchar byte : data) {
@@ -121,7 +118,6 @@ bool CodecManager::isLikelyUTF8(const QByteArray& data) const {
             }
             nBytes--;
         }
-        i++;
     }
     
     return nBytes == 0;
