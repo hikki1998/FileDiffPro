@@ -3,7 +3,6 @@
 
 #include "DiffEngine.h"
 #include "TextDocument.h"
-#include "CodecManager.h"
 #include <QObject>
 #include <QFuture>
 #include <QFutureWatcher>
@@ -34,11 +33,9 @@ public:
     
 signals:
     void comparisonFinished(const ComparisonResult& result);
-    void comparisonProgress(int percentage);
 
 private:
     DiffEngine m_diffEngine;
-    CodecManager* m_codecManager;
     
     ComparisonResult performComparison(TextDocument& leftDoc, TextDocument& rightDoc);
 };

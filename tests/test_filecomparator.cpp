@@ -64,11 +64,13 @@ private slots:
 private:
     void createTestFile(const QString& filename, const QString& content) {
         QFile file(filename);
-        if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QTextStream out(&file);
-            out << content;
-            file.close();
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            qWarning() << "Failed to create test file:" << filename;
+            return;
         }
+        QTextStream out(&file);
+        out << content;
+        file.close();
     }
 };
 

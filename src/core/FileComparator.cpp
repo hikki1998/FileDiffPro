@@ -3,7 +3,6 @@
 
 FileComparator::FileComparator(QObject* parent)
     : QObject(parent)
-    , m_codecManager(CodecManager::instance())
 {
 }
 
