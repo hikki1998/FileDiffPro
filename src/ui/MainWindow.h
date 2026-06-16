@@ -1,0 +1,61 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include <QSplitter>
+#include <QLabel>
+#include <QPushButton>
+#include "../core/FileComparator.h"
+
+class DiffTextEdit;
+class DiffScrollBar;
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow();
+
+private slots:
+    void onOpenFiles();
+    void onPreviousDiff();
+    void onNextDiff();
+    void onComparisonFinished(const FileComparator::ComparisonResult& result);
+    void onEncodingChanged(const QString& encoding);
+
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
+private:
+    void setupUI();
+    void setupMenuBar();
+    void setupToolBar();
+    void setupStatusBar();
+    void connectSignals();
+    void updateDiffDisplay();
+    void updateStatusBar();
+    
+    // UI Components
+    QSplitter* m_splitter;
+    DiffTextEdit* m_leftEdit;
+    DiffTextEdit* m_rightEdit;
+    DiffScrollBar* m_diffScrollBar;
+    
+    QLabel* m_statusLabel;
+    QPushButton* m_prevButton;
+    QPushButton* m_nextButton;
+    
+    // Data
+    FileComparator* m_comparator;
+    FileComparator::ComparisonResult m_currentResult;
+    int m_currentDiffIndex;
+    
+    // Actions
+    QAction* m_openAction;
+    QAction* m_exitAction;
+    QAction* m_aboutAction;
+};
+
+#endif // MAINWINDOW_H
