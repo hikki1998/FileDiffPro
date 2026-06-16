@@ -194,6 +194,7 @@ void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& re
     
     // Update diff scroll bar
     m_diffScrollBar->setDiff(result.diffResult);
+    m_diffScrollBar->setLineCount(result.leftDocument.lines().size());
     
     // Update status
     updateStatusBar();
