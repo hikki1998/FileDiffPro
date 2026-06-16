@@ -36,3 +36,11 @@ target_link_libraries(FileDiffPro PRIVATE
 set_target_properties(FileDiffPro PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
+
+# Testing
+enable_testing()
+find_package(Qt5 COMPONENTS Test REQUIRED)
+
+add_executable(TestTextDocument tests/test_textdocument.cpp)
+target_link_libraries(TestTextDocument PRIVATE Qt5::Test FileDiffProCore)
+add_test(NAME TestTextDocument COMMAND TestTextDocument)
