@@ -10,6 +10,8 @@
 #include <QMimeData>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QShortcut>
+#include <QTextCursor>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -142,6 +144,12 @@ void MainWindow::connectSignals() {
             this, &MainWindow::onEncodingChanged);
     connect(m_rightEdit, &DiffTextEdit::encodingChanged,
             this, &MainWindow::onEncodingChanged);
+    
+    QShortcut* prevShortcut = new QShortcut(QKeySequence("Ctrl+P"), this);
+    connect(prevShortcut, &QShortcut::activated, this, &MainWindow::onPreviousDiff);
+
+    QShortcut* nextShortcut = new QShortcut(QKeySequence("Ctrl+N"), this);
+    connect(nextShortcut, &QShortcut::activated, this, &MainWindow::onNextDiff);
 }
 
 void MainWindow::onOpenFiles() {
@@ -162,21 +170,36 @@ void MainWindow::onOpenFiles() {
 }
 
 void MainWindow::onPreviousDiff() {
+    if (m_currentResult.diffResult.changes.isEmpty()) {
+        return;
+    }
+    
     if (m_currentDiffIndex > 0) {
         m_currentDiffIndex--;
-        updateDiffDisplay();
+    } else {
+        m_currentDiffIndex = m_currentResult.diffResult.changes.size() - 1;
     }
+    
+    scrollToDiff(m_currentDiffIndex);
 }
 
 void MainWindow::onNextDiff() {
+    if (m_currentResult.diffResult.changes.isEmpty()) {
+        return;
+    }
+    
     if (m_currentDiffIndex < m_currentResult.diffResult.changes.size() - 1) {
         m_currentDiffIndex++;
-        updateDiffDisplay();
+    } else {
+        m_currentDiffIndex = 0;
     }
+    
+    scrollToDiff(m_currentDiffIndex);
 }
 
 void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& result) {
     m_currentResult = result;
+    m_currentDiffIndex = -1;
     
     if (!result.success) {
         QMessageBox::critical(this, "Error", result.error);
@@ -199,7 +222,15 @@ void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& re
     // Update status
     updateStatusBar();
     
-    m_statusLabel->setText("Comparison complete");
+    // Update navigation
+    updateDiffDisplay();
+    
+    if (!result.diffResult.changes.isEmpty()) {
+        // Auto-navigate to first diff
+        onNextDiff();
+    } else {
+        m_statusLabel->setText("No differences found");
+    }
 }
 
 void MainWindow::onEncodingChanged(const QString& encoding) {
@@ -237,8 +268,46 @@ void MainWindow::dropEvent(QDropEvent* event) {
 }
 
 void MainWindow::updateDiffDisplay() {
-    // Navigate to current diff
-    // TODO: Implement diff navigation
+    // Update button states
+    m_prevButton->setEnabled(!m_currentResult.diffResult.changes.isEmpty());
+    m_nextButton->setEnabled(!m_currentResult.diffResult.changes.isEmpty());
+}
+
+void MainWindow::scrollToDiff(int diffIndex) {
+    if (diffIndex < 0 || diffIndex >= m_currentResult.diffResult.changes.size()) {
+        return;
+    }
+    
+    const auto& change = m_currentResult.diffResult.changes[diffIndex];
+    
+    // Scroll left pane to the change
+    int leftStartLine = change.oldStart;
+    if (leftStartLine > 0) {
+        QTextCursor leftCursor(m_leftEdit->document()->findBlockByNumber(leftStartLine));
+        m_leftEdit->setTextCursor(leftCursor);
+        m_leftEdit->centerCursor();
+    }
+    
+    // Scroll right pane to the change
+    int rightStartLine = change.newStart;
+    if (rightStartLine > 0) {
+        QTextCursor rightCursor(m_rightEdit->document()->findBlockByNumber(rightStartLine));
+        m_rightEdit->setTextCursor(rightCursor);
+        m_rightEdit->centerCursor();
+    }
+    
+    // Update current diff index display
+    m_currentDiffIndex = diffIndex;
+    m_statusLabel->setText(QString("Diff %1 of %2")
+                          .arg(diffIndex + 1)
+                          .arg(m_currentResult.diffResult.changes.size()));
+}
+
+DiffEngine::ChangeType MainWindow::getCurrentChangeType(int diffIndex) {
+    if (diffIndex >= 0 && diffIndex < m_currentResult.diffResult.changes.size()) {
+        return m_currentResult.diffResult.changes[diffIndex].type;
+    }
+    return DiffEngine::Unchanged;
 }
 
 void MainWindow::updateStatusBar() {

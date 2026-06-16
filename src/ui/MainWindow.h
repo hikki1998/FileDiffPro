@@ -36,6 +36,8 @@ private:
     void connectSignals();
     void updateDiffDisplay();
     void updateStatusBar();
+    void scrollToDiff(int diffIndex);
+    DiffEngine::ChangeType getCurrentChangeType(int diffIndex);
     
     // UI Components
     QSplitter* m_splitter;
