@@ -4,8 +4,15 @@
 #include <QTextCodec>
 
 TextDocument::TextDocument()
-    : m_fileSize(0)
+    : m_filePath()
+    , m_fileName()
+    , m_encoding("UTF-8")
+    , m_content()
+    , m_lines()
+    , m_fileSize(0)
+    , m_lastModified()
     , m_isValid(false)
+    , m_errorString()
 {
 }
 
@@ -25,6 +32,7 @@ bool TextDocument::loadFromFile(const QString& filePath) {
         m_filePath.clear();
         m_fileName.clear();
         m_fileSize = 0;
+        m_lastModified = QDateTime();
         return false;
     }
     
@@ -36,6 +44,7 @@ bool TextDocument::loadFromFile(const QString& filePath) {
         m_filePath.clear();
         m_fileName.clear();
         m_fileSize = 0;
+        m_lastModified = QDateTime();
         return false;
     }
     
