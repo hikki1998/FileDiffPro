@@ -10,6 +10,9 @@ DiffTextEdit::DiffTextEdit(QWidget* parent)
     setReadOnly(true);
     setLineWrapMode(QPlainTextEdit::NoWrap);
     setupFormats();
+    
+    const int lineNumberAreaWidth = 50;
+    setViewportMargins(QMargins(lineNumberAreaWidth + 5, 0, 0, 0));
 }
 
 void DiffTextEdit::setupFormats() {
@@ -174,7 +177,8 @@ void DiffTextEdit::paintEvent(QPaintEvent* event) {
             }
             
             painter.setPen(textColor);
-            painter.drawText(0, top, lineNumberAreaWidth - 5, height(),
+            int lineHeight = qRound(blockBoundingRect(block).height());
+            painter.drawText(0, top, lineNumberAreaWidth - 5, lineHeight,
                            Qt::AlignRight, number);
         }
         
