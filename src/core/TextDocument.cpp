@@ -19,11 +19,23 @@ bool TextDocument::loadFromFile(const QString& filePath) {
     QFile file(filePath);
     if (!file.exists()) {
         m_errorString = QString("File does not exist: %1").arg(filePath);
+        m_isValid = false;
+        m_content.clear();
+        m_lines.clear();
+        m_filePath.clear();
+        m_fileName.clear();
+        m_fileSize = 0;
         return false;
     }
     
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         m_errorString = QString("Cannot open file: %1").arg(file.errorString());
+        m_isValid = false;
+        m_content.clear();
+        m_lines.clear();
+        m_filePath.clear();
+        m_fileName.clear();
+        m_fileSize = 0;
         return false;
     }
     
