@@ -1,0 +1,38 @@
+set(SOURCES
+    main.cpp
+    core/TextDocument.cpp
+    core/CodecManager.cpp
+    core/DiffEngine.cpp
+    core/FileComparator.cpp
+    ui/MainWindow.cpp
+    ui/DiffTextEdit.cpp
+    ui/DiffScrollBar.cpp
+)
+
+set(HEADERS
+    core/TextDocument.h
+    core/CodecManager.h
+    core/DiffEngine.h
+    core/FileComparator.h
+    ui/MainWindow.h
+    ui/DiffTextEdit.h
+    ui/DiffScrollBar.h
+)
+
+add_subdirectory(core)
+add_subdirectory(ui)
+
+qt5_add_resources(RESOURCES resources/resources.qrc)
+
+add_executable(FileDiffPro WIN32 ${SOURCES} ${HEADERS} ${RESOURCES})
+
+target_link_libraries(FileDiffPro PRIVATE
+    Qt5::Widgets
+    Qt5::Core
+    FileDiffProCore
+    FileDiffProUI
+)
+
+set_target_properties(FileDiffPro PROPERTIES
+    WIN32_EXECUTABLE TRUE
+)
