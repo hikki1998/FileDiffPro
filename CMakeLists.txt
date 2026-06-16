@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt5 COMPONENTS Widgets Core LinguistTools REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Core LinguistTools Concurrent REQUIRED)
 
 # Add subdirectories
 add_subdirectory(src)

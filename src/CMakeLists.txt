@@ -29,6 +29,7 @@ add_executable(FileDiffPro WIN32 ${SOURCES} ${HEADERS} ${RESOURCES})
 target_link_libraries(FileDiffPro PRIVATE
     Qt5::Widgets
     Qt5::Core
+    Qt5::Concurrent
     FileDiffProCore
     FileDiffProUI
 )
@@ -52,3 +53,7 @@ add_test(NAME TestCodecManager COMMAND TestCodecManager)
 add_executable(TestDiffEngine tests/test_diffengine.cpp)
 target_link_libraries(TestDiffEngine PRIVATE Qt5::Test FileDiffProCore)
 add_test(NAME TestDiffEngine COMMAND TestDiffEngine)
+
+add_executable(TestFileComparator tests/test_filecomparator.cpp)
+target_link_libraries(TestFileComparator PRIVATE Qt5::Test Qt5::Concurrent FileDiffProCore)
+add_test(NAME TestFileComparator COMMAND TestFileComparator)

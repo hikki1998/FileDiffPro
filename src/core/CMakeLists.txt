@@ -14,4 +14,4 @@ set(CORE_HEADERS
 
 add_library(FileDiffProCore STATIC ${CORE_SOURCES} ${CORE_HEADERS})
 
-target_link_libraries(FileDiffProCore PRIVATE Qt5::Core)
+target_link_libraries(FileDiffProCore PRIVATE Qt5::Core Qt5::Concurrent)
