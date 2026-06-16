@@ -27,7 +27,6 @@ private:
     CodecManager();
     ~CodecManager();
     
-    static CodecManager* s_instance;
     QStringList m_supportedEncodings;
     
     bool isLikelyUTF8(const QByteArray& data) const;

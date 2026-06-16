@@ -2,13 +2,9 @@
 #include <QTextCodec>
 #include <QDebug>
 
-CodecManager* CodecManager::s_instance = nullptr;
-
 CodecManager* CodecManager::instance() {
-    if (!s_instance) {
-        s_instance = new CodecManager();
-    }
-    return s_instance;
+    static CodecManager instance;
+    return &instance;
 }
 
 CodecManager::CodecManager() {
