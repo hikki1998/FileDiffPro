@@ -1,5 +1,5 @@
 #include <QtTest/QtTest>
-#include "core/DiffEngine.h"
+#include "../src/core/DiffEngine.h"
 
 class TestDiffEngine : public QObject {
     Q_OBJECT

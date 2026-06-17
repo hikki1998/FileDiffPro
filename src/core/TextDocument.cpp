@@ -1,12 +1,12 @@
 #include "TextDocument.h"
+#include "CodecManager.h"
 #include <QFile>
-#include <QTextStream>
-#include <QTextCodec>
 
 TextDocument::TextDocument()
     : m_filePath()
     , m_fileName()
     , m_encoding("UTF-8")
+    , m_encodingConfidence(0.0)
     , m_content()
     , m_lines()
     , m_fileSize(0)
@@ -54,19 +54,30 @@ bool TextDocument::loadFromFile(const QString& filePath) {
     m_fileSize = fileInfo.size();
     m_lastModified = fileInfo.lastModified();
     
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    if (!codec) {
-        codec = QTextCodec::codecForLocale();
+    QByteArray data = file.readAll();
+    auto detection = CodecManager::instance()->detectEncoding(data);
+    if (!detection.error.isEmpty()) {
+        m_errorString = detection.error;
+        m_isValid = false;
+        file.close();
+        return false;
     }
-    
-    QTextStream in(&file);
-    in.setCodec(codec);
-    
-    m_content = in.readAll();
+
+    QString decoded = CodecManager::instance()->decode(data, detection.encoding);
+    if (decoded.isNull()) {
+        m_errorString = QString("Cannot decode file with encoding: %1").arg(detection.encoding);
+        m_isValid = false;
+        file.close();
+        return false;
+    }
+
+    m_content = decoded;
     m_lines = m_content.split('\n');
-    m_encoding = QString::fromUtf8(codec->name());
+    m_encoding = detection.encoding;
+    m_encodingConfidence = detection.confidence;
+    m_errorString.clear();
     m_isValid = true;
-    
+
     file.close();
     return true;
 }
@@ -75,6 +86,8 @@ bool TextDocument::loadFromText(const QString& text, const QString& encoding) {
     m_content = text;
     m_lines = text.split('\n');
     m_encoding = encoding;
+    m_encodingConfidence = 1.0;
+    m_errorString.clear();
     m_filePath.clear();
     m_fileName.clear();
     m_fileSize = text.size();

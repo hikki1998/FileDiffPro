@@ -3,6 +3,7 @@
 
 FileComparator::FileComparator(QObject* parent)
     : QObject(parent)
+    , m_nextRequestId(0)
 {
 }
 
@@ -42,8 +43,11 @@ FileComparator::ComparisonResult FileComparator::compareTexts(const QString& lef
 }
 
 void FileComparator::compareFilesAsync(const QString& leftPath, const QString& rightPath) {
-    QFuture<ComparisonResult> future = QtConcurrent::run([this, leftPath, rightPath]() {
-        return compareFiles(leftPath, rightPath);
+    const quint64 requestId = ++m_nextRequestId;
+    QFuture<ComparisonResult> future = QtConcurrent::run([this, leftPath, rightPath, requestId]() {
+        ComparisonResult result = compareFiles(leftPath, rightPath);
+        result.requestId = requestId;
+        return result;
     });
     
     QFutureWatcher<ComparisonResult>* watcher = new QFutureWatcher<ComparisonResult>(this);
@@ -58,8 +62,11 @@ void FileComparator::compareFilesAsync(const QString& leftPath, const QString& r
 
 void FileComparator::compareTextsAsync(const QString& leftText, const QString& rightText,
                                       const QString& encoding) {
-    QFuture<ComparisonResult> future = QtConcurrent::run([this, leftText, rightText, encoding]() {
-        return compareTexts(leftText, rightText, encoding);
+    const quint64 requestId = ++m_nextRequestId;
+    QFuture<ComparisonResult> future = QtConcurrent::run([this, leftText, rightText, encoding, requestId]() {
+        ComparisonResult result = compareTexts(leftText, rightText, encoding);
+        result.requestId = requestId;
+        return result;
     });
     
     QFutureWatcher<ComparisonResult>* watcher = new QFutureWatcher<ComparisonResult>(this);

@@ -3,7 +3,7 @@
 
 #include <QScrollBar>
 #include <QPainter>
-#include "core/DiffEngine.h"
+#include "../core/DiffEngine.h"
 
 class DiffScrollBar : public QScrollBar {
     Q_OBJECT

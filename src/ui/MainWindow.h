@@ -5,6 +5,7 @@
 #include <QSplitter>
 #include <QLabel>
 #include <QPushButton>
+#include <QPoint>
 #include "../core/FileComparator.h"
 
 class DiffTextEdit;
@@ -30,6 +31,9 @@ private slots:
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dropEvent(QDropEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
     void setupUI();
@@ -49,6 +53,7 @@ private:
     DiffScrollBar* m_diffScrollBar;
     EncodingComboBox* m_leftEncodingCombo;
     EncodingComboBox* m_rightEncodingCombo;
+    QWidget* m_titleBar;
     
     QLabel* m_statusLabel;
     QPushButton* m_prevButton;
@@ -58,6 +63,9 @@ private:
     FileComparator* m_comparator;
     FileComparator::ComparisonResult m_currentResult;
     int m_currentDiffIndex;
+    quint64 m_currentRequestId;
+    bool m_draggingWindow;
+    QPoint m_dragStartPosition;
     
     // Actions
     QAction* m_openAction;

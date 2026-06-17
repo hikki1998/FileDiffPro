@@ -10,6 +10,8 @@ set(CMAKE_AUTOUIC ON)
 
 find_package(Qt5 COMPONENTS Widgets Core LinguistTools Concurrent REQUIRED)
 
+enable_testing()
+
 # Add subdirectories
 add_subdirectory(src)
 

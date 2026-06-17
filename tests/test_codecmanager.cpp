@@ -1,5 +1,5 @@
 #include <QtTest/QtTest>
-#include "core/CodecManager.h"
+#include "../src/core/CodecManager.h"
 
 class TestCodecManager : public QObject {
     Q_OBJECT
@@ -52,6 +52,25 @@ private slots:
     void testDefaultEncoding() {
         CodecManager* manager = CodecManager::instance();
         QCOMPARE(manager->defaultEncoding(), QString("UTF-8"));
+    }
+
+    void testUtf8BomDetection() {
+        QByteArray data = QByteArray::fromHex("EFBBBF") + QByteArray("hello");
+        auto result = CodecManager::instance()->detectEncoding(data);
+        QCOMPARE(result.encoding, QString("UTF-8"));
+        QVERIFY(result.confidence >= 0.9);
+    }
+
+    void testUtf16LeBomDetection() {
+        QByteArray data = QByteArray::fromHex("FFFE68006500");
+        auto result = CodecManager::instance()->detectEncoding(data);
+        QVERIFY(result.encoding.contains("UTF-16"));
+        QVERIFY(result.confidence >= 0.9);
+    }
+
+    void testGbkDecode() {
+        QString text = CodecManager::instance()->decode(QByteArray::fromHex("D6D0CEC4"), "GBK");
+        QCOMPARE(text, QString::fromUtf8("中文"));
     }
 };
 

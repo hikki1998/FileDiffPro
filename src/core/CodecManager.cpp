@@ -20,11 +20,32 @@ CodecManager::CodecManager() {
                         << "System";
 }
 
+CodecManager::~CodecManager() {
+}
+
 CodecManager::EncodingDetectionResult CodecManager::detectEncoding(const QByteArray& data) {
     EncodingDetectionResult result;
     
     if (data.isEmpty()) {
         result.encoding = "UTF-8";
+        result.confidence = 1.0;
+        return result;
+    }
+
+    if (data.startsWith(QByteArray::fromHex("EFBBBF"))) {
+        result.encoding = "UTF-8";
+        result.confidence = 1.0;
+        return result;
+    }
+
+    if (data.startsWith(QByteArray::fromHex("FFFE"))) {
+        result.encoding = "UTF-16LE";
+        result.confidence = 1.0;
+        return result;
+    }
+
+    if (data.startsWith(QByteArray::fromHex("FEFF"))) {
+        result.encoding = "UTF-16BE";
         result.confidence = 1.0;
         return result;
     }
@@ -53,9 +74,8 @@ CodecManager::EncodingDetectionResult CodecManager::detectEncoding(const QByteAr
         return result;
     }
     
-    result.encoding = "System";
-    result.confidence = 0.5;
-    result.error = "Unable to detect specific encoding, falling back to system default";
+    result.encoding = "UTF-8";
+    result.confidence = 0.3;
     return result;
 }
 
@@ -65,8 +85,18 @@ QString CodecManager::decode(const QByteArray& data, const QString& encoding) {
         codec = QTextCodec::codecForLocale();
     }
     
+    QByteArray payload = data;
+    if (encoding.compare("UTF-8", Qt::CaseInsensitive) == 0 && payload.startsWith(QByteArray::fromHex("EFBBBF"))) {
+        payload.remove(0, 3);
+    } else if ((encoding.compare("UTF-16LE", Qt::CaseInsensitive) == 0 || encoding.compare("UTF-16", Qt::CaseInsensitive) == 0)
+               && payload.startsWith(QByteArray::fromHex("FFFE"))) {
+        payload.remove(0, 2);
+    } else if (encoding.compare("UTF-16BE", Qt::CaseInsensitive) == 0 && payload.startsWith(QByteArray::fromHex("FEFF"))) {
+        payload.remove(0, 2);
+    }
+
     QTextCodec::ConverterState state;
-    QString text = codec->toUnicode(data.constData(), data.size(), &state);
+    QString text = codec->toUnicode(payload.constData(), payload.size(), &state);
     
     if (state.invalidChars > 0) {
         qWarning() << "Invalid characters found during decoding with" << encoding;

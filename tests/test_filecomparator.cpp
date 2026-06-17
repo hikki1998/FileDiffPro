@@ -1,16 +1,20 @@
 #include <QtTest/QtTest>
-#include "core/FileComparator.h"
+#include "../src/core/FileComparator.h"
 #include <QFile>
 #include <QTextStream>
+
+Q_DECLARE_METATYPE(FileComparator::ComparisonResult)
 
 class TestFileComparator : public QObject {
     Q_OBJECT
 
 private slots:
     void initTestCase() {
-        createTestFile("test_left.txt", "line1\nline2\nline3\n");
-        createTestFile("test_right.txt", "line1\nline2_modified\nline3\n");
-        createTestFile("test_identical.txt", "same\ncontent\nhere\n");
+        qRegisterMetaType<FileComparator::ComparisonResult>("FileComparator::ComparisonResult");
+        qRegisterMetaType<FileComparator::ComparisonResult>("ComparisonResult");
+        createTestFile("test_left.txt", "line1\nline2\nline3");
+        createTestFile("test_right.txt", "line1\nline2_modified\nline3");
+        createTestFile("test_identical.txt", "same\ncontent\nhere");
     }
     
     void cleanupTestCase() {
@@ -46,19 +50,28 @@ private slots:
         QCOMPARE(result.diffResult.changes.size(), 1);
         QCOMPARE(result.diffResult.changes[0].type, DiffEngine::Modified);
     }
-    
-    void testAsyncComparison() {
+
+    void testAsyncRequestIds() {
         FileComparator comparator;
         QSignalSpy spy(&comparator, &FileComparator::comparisonFinished);
-        
-        comparator.compareFilesAsync("test_left.txt", "test_right.txt");
-        
-        QVERIFY(spy.wait(5000));
-        QCOMPARE(spy.count(), 1);
-        
-        QList<QVariant> arguments = spy.takeFirst();
-        FileComparator::ComparisonResult result = arguments[0].value<FileComparator::ComparisonResult>();
-        QVERIFY(result.success);
+
+        comparator.compareTextsAsync("a\nb", "a\nx");
+        comparator.compareTextsAsync("same", "same");
+
+        QVERIFY(spy.wait(3000));
+        if (spy.size() < 2) {
+            QVERIFY(spy.wait(3000));
+        }
+        QCOMPARE(spy.size(), 2);
+
+        QList<quint64> ids;
+        for (const auto& arguments : spy) {
+            auto result = qvariant_cast<FileComparator::ComparisonResult>(arguments.at(0));
+            QVERIFY(result.requestId > 0);
+            ids.append(result.requestId);
+        }
+        QVERIFY(ids.contains(1));
+        QVERIFY(ids.contains(2));
     }
 
 private:

@@ -19,8 +19,9 @@ public:
         TextDocument leftDocument;
         TextDocument rightDocument;
         DiffEngine::DiffResult diffResult;
+        quint64 requestId;
         
-        ComparisonResult() : success(false) {}
+        ComparisonResult() : success(false), requestId(0) {}
     };
     
     ComparisonResult compareFiles(const QString& leftPath, const QString& rightPath);
@@ -36,6 +37,7 @@ signals:
 
 private:
     DiffEngine m_diffEngine;
+    quint64 m_nextRequestId;
     
     ComparisonResult performComparison(TextDocument& leftDoc, TextDocument& rightDoc);
 };

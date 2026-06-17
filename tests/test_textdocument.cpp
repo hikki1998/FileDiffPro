@@ -1,5 +1,6 @@
 #include <QtTest/QtTest>
-#include "core/TextDocument.h"
+#include "../src/core/TextDocument.h"
+#include <QTemporaryFile>
 
 class TestTextDocument : public QObject {
     Q_OBJECT
@@ -18,6 +19,43 @@ private slots:
         TextDocument doc("nonexistent.txt");
         QVERIFY(!doc.isValid());
         QVERIFY(!doc.errorString().isEmpty());
+    }
+
+    void testLoadUtf8BomFile() {
+        QTemporaryFile file;
+        QVERIFY(file.open());
+        file.write(QByteArray::fromHex("EFBBBF") + QByteArray("hello\nworld"));
+        file.close();
+
+        TextDocument doc;
+        QVERIFY(doc.loadFromFile(file.fileName()));
+        QCOMPARE(doc.content(), QString("hello\nworld"));
+        QCOMPARE(doc.encoding(), QString("UTF-8"));
+    }
+
+    void testLoadUtf16LeFile() {
+        QTemporaryFile file;
+        QVERIFY(file.open());
+        QByteArray data = QByteArray::fromHex("FFFE680065006C006C006F00");
+        file.write(data);
+        file.close();
+
+        TextDocument doc;
+        QVERIFY(doc.loadFromFile(file.fileName()));
+        QCOMPARE(doc.content(), QString("hello"));
+        QVERIFY(doc.encoding().contains("UTF-16"));
+    }
+
+    void testLoadGbkFile() {
+        QTemporaryFile file;
+        QVERIFY(file.open());
+        file.write(QByteArray::fromHex("D6D0CEC4"));
+        file.close();
+
+        TextDocument doc;
+        QVERIFY(doc.loadFromFile(file.fileName()));
+        QCOMPARE(doc.content(), QString::fromUtf8("中文"));
+        QCOMPARE(doc.encoding(), QString("GBK"));
     }
 };
 

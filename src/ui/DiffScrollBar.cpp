@@ -64,17 +64,19 @@ void DiffScrollBar::paintDiffOverview() {
     for (const auto& change : m_diff.changes) {
         DiffEngine::ChangeType type = change.type;
         
-        // Use the line range from the left (old) document
         int startLine = change.oldStart;
         int endLine = change.oldEnd;
-        
-        if (startLine >= endLine) {
-            continue;
+        if (change.type == DiffEngine::Inserted) {
+            startLine = change.newStart;
+            endLine = change.newEnd;
+        }
+        if (endLine <= startLine) {
+            endLine = startLine + 1;
         }
         
         // Calculate rectangle for this change
         int y = grooveRect.top() + qRound(startLine * scale);
-        int height = qRound((endLine - startLine) * scale);
+        int height = qMax(2, qRound((endLine - startLine) * scale));
         
         // Ensure minimum visible height
         if (height < 2) {

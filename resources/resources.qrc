@@ -1,6 +1,10 @@
 <RCC>
     <qresource prefix="/icons">
         <file>app.ico</file>
+        <file>icons/open.svg</file>
+        <file>icons/compare.svg</file>
+        <file>icons/drop.svg</file>
+        <file>icons/diff.svg</file>
     </qresource>
     <qresource prefix="/styles">
         <file>default.qss</file>

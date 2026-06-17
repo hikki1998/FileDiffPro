@@ -13,7 +13,10 @@
 #include <QHBoxLayout>
 #include <QShortcut>
 #include <QTextCursor>
+#include <QTextBlock>
 #include <QFile>
+#include <QIcon>
+#include <QMouseEvent>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -23,11 +26,14 @@ MainWindow::MainWindow(QWidget* parent)
     , m_diffScrollBar(nullptr)
     , m_leftEncodingCombo(nullptr)
     , m_rightEncodingCombo(nullptr)
+    , m_titleBar(nullptr)
     , m_statusLabel(nullptr)
     , m_prevButton(nullptr)
     , m_nextButton(nullptr)
     , m_comparator(new FileComparator(this))
     , m_currentDiffIndex(-1)
+    , m_currentRequestId(0)
+    , m_draggingWindow(false)
 {
     setupUI();
     setupMenuBar();
@@ -36,6 +42,8 @@ MainWindow::MainWindow(QWidget* parent)
     connectSignals();
     
     setWindowTitle("FileDiff Pro");
+    setWindowIcon(QIcon(":/icons/diff.svg"));
+    setWindowFlags(Qt::FramelessWindowHint | Qt::Window);
     resize(1200, 800);
     
     // Enable drag and drop
@@ -47,68 +55,154 @@ MainWindow::~MainWindow() {
 
 void MainWindow::setupUI() {
     QWidget* centralWidget = new QWidget(this);
+    centralWidget->setObjectName("appRoot");
     setCentralWidget(centralWidget);
     
     QVBoxLayout* mainLayout = new QVBoxLayout(centralWidget);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
-    
-    QWidget* encodingBar = new QWidget(this);
-    QHBoxLayout* encodingLayout = new QHBoxLayout(encodingBar);
-    encodingLayout->setContentsMargins(8, 4, 8, 4);
-    
-    QLabel* leftLabel = new QLabel("Left Encoding:", this);
+
+    m_titleBar = new QWidget(this);
+    m_titleBar->setObjectName("titleBar");
+    QHBoxLayout* titleBarLayout = new QHBoxLayout(m_titleBar);
+    titleBarLayout->setContentsMargins(14, 6, 8, 6);
+    titleBarLayout->setSpacing(8);
+
+    QLabel* windowIcon = new QLabel(this);
+    windowIcon->setObjectName("windowIcon");
+    windowIcon->setPixmap(QIcon(":/icons/diff.svg").pixmap(20, 20));
+    QLabel* windowTitle = new QLabel("FileDiff Pro", this);
+    windowTitle->setObjectName("windowTitle");
+    QPushButton* minimizeButton = new QPushButton("-", this);
+    minimizeButton->setObjectName("windowButton");
+    QPushButton* maximizeButton = new QPushButton("[]", this);
+    maximizeButton->setObjectName("windowButton");
+    QPushButton* closeButton = new QPushButton("X", this);
+    closeButton->setObjectName("closeButton");
+
+    titleBarLayout->addWidget(windowIcon);
+    titleBarLayout->addWidget(windowTitle);
+    titleBarLayout->addStretch();
+    titleBarLayout->addWidget(minimizeButton);
+    titleBarLayout->addWidget(maximizeButton);
+    titleBarLayout->addWidget(closeButton);
+
+    connect(minimizeButton, &QPushButton::clicked, this, &MainWindow::showMinimized);
+    connect(maximizeButton, &QPushButton::clicked, this, [this]() {
+        isMaximized() ? showNormal() : showMaximized();
+    });
+    connect(closeButton, &QPushButton::clicked, this, &MainWindow::close);
+
+    QWidget* bodyWidget = new QWidget(this);
+    bodyWidget->setObjectName("bodyWidget");
+    QVBoxLayout* bodyLayout = new QVBoxLayout(bodyWidget);
+    bodyLayout->setContentsMargins(18, 14, 18, 14);
+    bodyLayout->setSpacing(12);
+
+    QWidget* heroBar = new QWidget(this);
+    heroBar->setObjectName("heroBar");
+    QHBoxLayout* heroLayout = new QHBoxLayout(heroBar);
+    heroLayout->setContentsMargins(18, 14, 18, 14);
+    heroLayout->setSpacing(14);
+
+    QLabel* brandIcon = new QLabel(this);
+    brandIcon->setObjectName("brandIcon");
+    brandIcon->setAlignment(Qt::AlignCenter);
+    brandIcon->setPixmap(QIcon(":/icons/diff.svg").pixmap(34, 34));
+
+    QLabel* titleLabel = new QLabel("FileDiff Pro", this);
+    titleLabel->setObjectName("titleLabel");
+    QLabel* subtitleLabel = new QLabel("Drop two files here or open them from the toolbar", this);
+    subtitleLabel->setObjectName("subtitleLabel");
+
+    QVBoxLayout* titleLayout = new QVBoxLayout();
+    titleLayout->setContentsMargins(0, 0, 0, 0);
+    titleLayout->setSpacing(2);
+    titleLayout->addWidget(titleLabel);
+    titleLayout->addWidget(subtitleLabel);
+
+    heroLayout->addWidget(brandIcon);
+    heroLayout->addLayout(titleLayout);
+    heroLayout->addStretch();
+
+    QWidget* commandBar = new QWidget(this);
+    commandBar->setObjectName("commandBar");
+    QHBoxLayout* commandLayout = new QHBoxLayout(commandBar);
+    commandLayout->setContentsMargins(12, 8, 12, 8);
+    commandLayout->setSpacing(10);
+
+    QLabel* leftLabel = new QLabel("Left", this);
     m_leftEncodingCombo = new EncodingComboBox(this);
-    
-    QLabel* rightLabel = new QLabel("Right Encoding:", this);
+    QLabel* rightLabel = new QLabel("Right", this);
     m_rightEncodingCombo = new EncodingComboBox(this);
-    
-    encodingLayout->addWidget(leftLabel);
-    encodingLayout->addWidget(m_leftEncodingCombo);
-    encodingLayout->addStretch();
-    encodingLayout->addWidget(rightLabel);
-    encodingLayout->addWidget(m_rightEncodingCombo);
-    
+    m_prevButton = new QPushButton("Previous", this);
+    m_prevButton->setIcon(QIcon(":/icons/compare.svg"));
+    m_nextButton = new QPushButton("Next", this);
+    m_nextButton->setIcon(QIcon(":/icons/compare.svg"));
+
+    commandLayout->addWidget(leftLabel);
+    commandLayout->addWidget(m_leftEncodingCombo);
+    commandLayout->addSpacing(8);
+    commandLayout->addWidget(rightLabel);
+    commandLayout->addWidget(m_rightEncodingCombo);
+    commandLayout->addStretch();
+    commandLayout->addWidget(m_prevButton);
+    commandLayout->addWidget(m_nextButton);
+
     m_splitter = new QSplitter(Qt::Horizontal, this);
-    m_splitter->setHandleWidth(1);
-    
+    m_splitter->setObjectName("editorSplitter");
+    m_splitter->setHandleWidth(8);
+
+    QWidget* leftCard = new QWidget(this);
+    leftCard->setObjectName("editorCard");
+    QVBoxLayout* leftCardLayout = new QVBoxLayout(leftCard);
+    leftCardLayout->setContentsMargins(10, 10, 10, 10);
+    leftCardLayout->setSpacing(8);
+    QLabel* leftTitle = new QLabel("Original", this);
+    leftTitle->setObjectName("panelTitle");
     m_leftEdit = new DiffTextEdit(this);
+    m_leftEdit->setPlaceholderText("Drop or open the first file\n\nSupported: source code, config, logs, text files");
+    leftCardLayout->addWidget(leftTitle);
+    leftCardLayout->addWidget(m_leftEdit);
+
+    QWidget* rightCard = new QWidget(this);
+    rightCard->setObjectName("editorCard");
+    QVBoxLayout* rightCardLayout = new QVBoxLayout(rightCard);
+    rightCardLayout->setContentsMargins(10, 10, 10, 10);
+    rightCardLayout->setSpacing(8);
+    QLabel* rightTitle = new QLabel("Modified", this);
+    rightTitle->setObjectName("panelTitle");
     m_rightEdit = new DiffTextEdit(this);
-    
-    m_splitter->addWidget(m_leftEdit);
-    m_splitter->addWidget(m_rightEdit);
-    
+    m_rightEdit->setPlaceholderText("Drop or open the second file\n\nDifferences will be highlighted automatically");
+    rightCardLayout->addWidget(rightTitle);
+    rightCardLayout->addWidget(m_rightEdit);
+
+    m_splitter->addWidget(leftCard);
+    m_splitter->addWidget(rightCard);
     m_splitter->setSizes({600, 600});
-    
+
     m_diffScrollBar = new DiffScrollBar(Qt::Vertical, this);
-    
-    QWidget* controlBar = new QWidget(this);
-    QHBoxLayout* controlLayout = new QHBoxLayout(controlBar);
-    controlLayout->setContentsMargins(8, 4, 8, 4);
-    
-    m_prevButton = new QPushButton("← Previous", this);
-    m_nextButton = new QPushButton("Next →", this);
-    
-    controlLayout->addWidget(m_prevButton);
-    controlLayout->addWidget(m_nextButton);
-    controlLayout->addStretch();
-    
+    m_diffScrollBar->setObjectName("overviewBar");
+
     QHBoxLayout* contentLayout = new QHBoxLayout();
     contentLayout->setContentsMargins(0, 0, 0, 0);
-    contentLayout->setSpacing(0);
+    contentLayout->setSpacing(10);
     contentLayout->addWidget(m_splitter);
     contentLayout->addWidget(m_diffScrollBar);
-    
-    mainLayout->addWidget(encodingBar);
-    mainLayout->addLayout(contentLayout);
-    mainLayout->addWidget(controlBar);
+
+    bodyLayout->addWidget(heroBar);
+    bodyLayout->addWidget(commandBar);
+    bodyLayout->addLayout(contentLayout, 1);
+
+    mainLayout->addWidget(m_titleBar);
+    mainLayout->addWidget(bodyWidget, 1);
 }
 
 void MainWindow::setupMenuBar() {
     // File menu
     QMenu* fileMenu = menuBar()->addMenu("&File");
     
-    m_openAction = new QAction("&Open Files...", this);
+    m_openAction = new QAction(QIcon(":/icons/open.svg"), "&Open Files...", this);
     m_openAction->setShortcut(QKeySequence::Open);
     m_openAction->setStatusTip("Open files to compare");
     fileMenu->addAction(m_openAction);
@@ -216,6 +310,13 @@ void MainWindow::onNextDiff() {
 }
 
 void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& result) {
+    if (result.requestId != 0 && result.requestId < m_currentRequestId) {
+        return;
+    }
+    if (result.requestId != 0) {
+        m_currentRequestId = result.requestId;
+    }
+
     m_currentResult = result;
     m_currentDiffIndex = -1;
     
@@ -235,7 +336,7 @@ void MainWindow::onComparisonFinished(const FileComparator::ComparisonResult& re
     
     // Update diff scroll bar
     m_diffScrollBar->setDiff(result.diffResult);
-    m_diffScrollBar->setLineCount(result.leftDocument.lines().size());
+    m_diffScrollBar->setLineCount(qMax(result.leftDocument.lines().size(), result.rightDocument.lines().size()));
     
     // Update status
     updateStatusBar();
@@ -270,7 +371,7 @@ void MainWindow::onLeftEncodingChanged(const QString& encoding) {
             CodecManager* codecManager = CodecManager::instance();
             QString text = codecManager->decode(data, encoding);
             newDoc.loadFromText(text, encoding);
-            newDoc.m_filePath = filePath;
+            newDoc.setFilePath(filePath);
             file.close();
         }
     } else {
@@ -302,7 +403,7 @@ void MainWindow::onRightEncodingChanged(const QString& encoding) {
             CodecManager* codecManager = CodecManager::instance();
             QString text = codecManager->decode(data, encoding);
             newDoc.loadFromText(text, encoding);
-            newDoc.m_filePath = filePath;
+            newDoc.setFilePath(filePath);
             file.close();
         }
     } else {
@@ -346,6 +447,30 @@ void MainWindow::dropEvent(QDropEvent* event) {
                                     "Please drop exactly 2 files to compare.");
         }
     }
+}
+
+void MainWindow::mousePressEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton && m_titleBar && m_titleBar->geometry().contains(event->pos())) {
+        m_draggingWindow = true;
+        m_dragStartPosition = event->globalPos() - frameGeometry().topLeft();
+        event->accept();
+        return;
+    }
+    QMainWindow::mousePressEvent(event);
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent* event) {
+    if (m_draggingWindow && (event->buttons() & Qt::LeftButton) && !isMaximized()) {
+        move(event->globalPos() - m_dragStartPosition);
+        event->accept();
+        return;
+    }
+    QMainWindow::mouseMoveEvent(event);
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent* event) {
+    m_draggingWindow = false;
+    QMainWindow::mouseReleaseEvent(event);
 }
 
 void MainWindow::updateDiffDisplay() {

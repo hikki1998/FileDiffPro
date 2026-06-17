@@ -2,7 +2,7 @@
 #define ENCODINGCOMBOBOX_H
 
 #include <QComboBox>
-#include "core/CodecManager.h"
+#include "../core/CodecManager.h"
 
 class EncodingComboBox : public QComboBox {
     Q_OBJECT
